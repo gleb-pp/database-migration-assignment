@@ -67,7 +67,7 @@ jobs:
         timeout: 1
         max-score: 2
     - name: Cleanup
-      run: ./cleanup.sh
+      run: ./tests/cleanup.sh
     - name: Autograding Reporter
       uses: classroom-resources/autograding-grading-reporter@v1
       env:
