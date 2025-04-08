@@ -19,9 +19,6 @@ echo ">>>>>>>>>>>>>"
 # 4. Compare results, cleanup on failue
 if ! cmp -s <(tr -d '\r' < "$file_1") <(tr -d '\r' < "$file_2"); then
     echo "Error: q$1 results do not match"
-    docker stop mongo >/dev/null || true
-    docker container prune -f >/dev/null || true
-    docker network rm "$student_name" >/dev/null || true
     exit 1
 fi
 
