@@ -1,13 +1,19 @@
 from pymongo import MongoClient
 import csv
 
-client = MongoClient('mongodb://mongo:27017')
-# client = MongoClient("mongodb://127.0.0.1:27017/")
+# client = MongoClient('mongodb://mongo:27017')
+client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
 result = db.course.aggregate([
 
-    # Get all courses
+    # FILTER (courses WHERE prerequisites IS NOT NULL AND ARRAY_LENGTH(prerequisites) > 0)
+    {"$match": {
+        "prerequisites": {"$exists": True},
+        "prerequisites.0": {"$exists": True}
+    }},
+
+    # lookup for sections for Spring 2022
     {"$lookup": {
         "from": "section",
         "let": {"course_id": "$_id"},
@@ -30,41 +36,34 @@ result = db.course.aggregate([
         "as": "sections"
     }},
 
-    # Calculate total_enrollment
+    # sum the total number of students
     {"$addFields": {"total_enrollment": {"$sum": "$sections.enrollments_count"}}},
 
-    # exclude courses with no prerequisites
-    {"$match": {"prerequisites": {"$ne": []}}},
-
-    # Link to department
+    # LOOKUP department
     {"$lookup": {"from": "department", "localField": "dept_name", "foreignField": "_id", "as": "department"}},
 
     # UNWIND department
     {"$unwind": "$department"},
 
-    # Format prerequisites
-    {"$addFields": {"prerequisites": {"$ifNull": ["$prerequisites", []]}}},
-
-    # Project result
-    {"$project": {
-        "dept_name": "$dept_name",
-        "course_id": "$_id",
-        "title": "$title",
-        "prerequisites": {"$reduce": {
-            "input": "$prerequisites",
-            "initialValue": "",
-            "in": {
-                "$cond": [
-                    {"$eq": ["$$value", ""]},
-                    "$$this",
-                    {"$concat": ["$$value", ", ", "$$this"]}
-                ]
+    # combinint prerequisites in one string
+    {"$addFields": {
+        "prerequisites": {
+            "$reduce": {
+                "input": "$prerequisites",
+                "initialValue": "",
+                "in": {
+                    "$cond": [
+                        {"$eq": ["$$value", ""]},
+                        "$$this",
+                        {"$concat": ["$$value", ", ", "$$this"]}
+                    ]
+                }
             }
-        }},
+        },
         "total_enrollment": {"$ifNull": ["$total_enrollment", 0]}
     }},
 
-    # 
+    # sorting
     {"$sort": {"dept_name": 1, "course_id": 1}}
 ])
 
