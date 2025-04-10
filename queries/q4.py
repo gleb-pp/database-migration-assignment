@@ -2,42 +2,21 @@ from pymongo import MongoClient
 import csv
 
 client = MongoClient('mongodb://mongo:27017')
-# client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
 result = db.section.aggregate([
-    # FILTER (WHERE s.semester = 'Fall' AND s.year = 2022)
     {"$match": {"semester": "Fall", "year": 2022}},
     
-    # LOOKUP course
-    {"$lookup": {
-        "from": "course",
-        "localField": "course_id",
-        "foreignField": "_id",
-        "as": "course"
-    }},
+    {"$lookup": {"from": "course", "localField": "course_id", "foreignField": "_id", "as": "course"}},
+
     {"$unwind": "$course"},
     
-    # LOOKUP takes
-    {"$lookup": {
-        "from": "takes",
-        "localField": "_id",
-        "foreignField": "section_id",
-        "as": "takes"
-    }},
+    {"$lookup": {"from": "takes", "localField": "_id", "foreignField": "section_id", "as": "takes"}},
     
-    # LOOKUP teaches
-    {"$lookup": {
-        "from": "teaches",
-        "localField": "_id",
-        "foreignField": "section_id",
-        "as": "teaches"
-    }},
+    {"$lookup": {"from": "teaches", "localField": "_id", "foreignField": "section_id", "as": "teaches"}},
 
-    # UNWIND teaches
     {"$unwind": "$teaches"},
     
-    # calculate enrollment and A grades
     {"$addFields": {
         "total_enrollment": {"$size": "$takes"},
         "count_a": {
@@ -52,7 +31,6 @@ result = db.section.aggregate([
         "instructor_id": "$teaches.instructor_id"
     }},
     
-    # group by course to aggregate metrics
     {"$group": {
         "_id": "$course._id",
         "dept_name": {"$first": "$course.dept_name"},
@@ -62,23 +40,18 @@ result = db.section.aggregate([
         "instructors": {"$push": "$instructor_id"}
     }},
     
-    # rank courses within departments
     {"$setWindowFields": {
         "partitionBy": "$dept_name",
         "sortBy": {"total_enrollment": -1},
         "output": {"dept_rank": {"$rank": {}}}
     }},
     
-    # filter out courses with zero enrollment
     {"$match": {"total_enrollment": {"$gt": 0}}},
-    
-    # calculate section counts per instructor per course
+
     {"$unwind": "$instructors"},
+
     {"$group": {
-        "_id": {
-            "course_id": "$_id",
-            "instructor_id": "$instructors"
-        },
+        "_id": {"course_id": "$_id", "instructor_id": "$instructors"},
         "dept_name": {"$first": "$dept_name"},
         "title": {"$first": "$title"},
         "total_enrollment": {"$first": "$total_enrollment"},
@@ -87,8 +60,8 @@ result = db.section.aggregate([
         "section_enrollment": {"$sum": 1}
     }},
     
-    # select top instructor per course
     {"$sort": {"_id.course_id": 1, "section_enrollment": -1}},
+
     {"$group": {
         "_id": "$_id.course_id",
         "dept_name": {"$first": "$dept_name"},
@@ -99,10 +72,8 @@ result = db.section.aggregate([
         "instructor_id": {"$first": "$_id.instructor_id"}
     }},
     
-    # final sorting
     {"$sort": {"dept_name": 1, "dept_rank": 1}},
 
-    # PROJECT the result
     {"$project": {
         "_id": 0,
         "dept_name": 1,

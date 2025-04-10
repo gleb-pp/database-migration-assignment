@@ -1,25 +1,16 @@
 from pymongo import MongoClient
 import csv
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 
 client = MongoClient('mongodb://mongo:27017')
-# client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
 result = db.section.aggregate([
     {"$match": {"semester": "Fall", "year": 2022}},
     
-    {"$lookup": {
-        "from": "takes",
-        "localField": "_id",
-        "foreignField": "section_id",
-        "as": "takes_data"
-    }},
+    {"$lookup": {"from": "takes", "localField": "_id", "foreignField": "section_id", "as": "takes_data"}},
     
-    {"$unwind": {
-        "path": "$takes_data",
-        "preserveNullAndEmptyArrays": True
-    }},
+    {"$unwind": {"path": "$takes_data", "preserveNullAndEmptyArrays": True}},
     
     {"$addFields": {
         "grade_value": {
@@ -56,28 +47,17 @@ result = db.section.aggregate([
     
     {"$match": {"total_enrollment": {"$gte": 5}}},
     
-    {"$lookup": {
-        "from": "teaches",
-        "localField": "sections._id",
-        "foreignField": "section_id",
-        "as": "teaching_data"
-    }},
+    {"$lookup": {"from": "teaches", "localField": "sections._id", "foreignField": "section_id", "as": "teaching_data"}},
     
     {"$unwind": "$teaching_data"},
 
     {"$group": {
-        "_id": {
-            "course_id": "$_id",
-            "instructor_id": "$teaching_data.instructor_id"
-        },
+        "_id": {"course_id": "$_id", "instructor_id": "$teaching_data.instructor_id"},
         "instructor_enrollment": {"$sum": 1},
         "root": {"$first": "$$ROOT"}
     }},
 
-    {"$sort": {
-        "_id.course_id": 1,
-        "instructor_enrollment": -1
-    }},
+    {"$sort": {"_id.course_id": 1, "instructor_enrollment": -1}},
 
     {"$group": {
         "_id": "$_id.course_id",
@@ -88,29 +68,18 @@ result = db.section.aggregate([
     
     {"$replaceRoot": {"newRoot": {"$mergeObjects": ["$root", "$$ROOT"]}}},
     
-    {"$lookup": {
-        "from": "course",
-        "localField": "_id",
-        "foreignField": "_id",
-        "as": "course"
-    }},
+    {"$lookup": {"from": "course", "localField": "_id", "foreignField": "_id", "as": "course"}},
 
     {"$unwind": "$course"},
     
-    {"$lookup": {
-        "from": "department",
-        "localField": "course.dept_name",
-        "foreignField": "_id",
-        "as": "department"
-    }},
+    {"$lookup": {"from": "department", "localField": "course.dept_name", "foreignField": "_id", "as": "department"}},
+    
     {"$unwind": "$department"},
     
     {"$setWindowFields": {
         "partitionBy": "$department.dept_name",
         "sortBy": {"avg_grade": -1},
-        "output": {
-            "dept_course_rank": {"$rank": {}}
-        }
+        "output": {"dept_course_rank": {"$rank": {}}}
     }},
     
     {"$project": {

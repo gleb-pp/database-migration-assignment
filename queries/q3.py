@@ -2,18 +2,11 @@ from pymongo import MongoClient
 import csv
 
 client = MongoClient('mongodb://mongo:27017')
-# client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
 result = db.course.aggregate([
-
-    # FILTER (courses WHERE prerequisites IS NOT NULL AND ARRAY_LENGTH(prerequisites) > 0)
-    {"$match": {
-        "prerequisites": {"$exists": True},
-        "prerequisites.0": {"$exists": True}
-    }},
-
-    # lookup for sections for Spring 2022
+    {"$match": {"prerequisites": {"$exists": True}, "prerequisites.0": {"$exists": True}}},
+    
     {"$lookup": {
         "from": "section",
         "let": {"course_id": "$_id"},
@@ -35,17 +28,13 @@ result = db.course.aggregate([
         ],
         "as": "sections"
     }},
-
-    # sum the total number of students
+    
     {"$addFields": {"total_enrollment": {"$sum": "$sections.enrollments_count"}}},
-
-    # LOOKUP department
+    
     {"$lookup": {"from": "department", "localField": "dept_name", "foreignField": "_id", "as": "department"}},
-
-    # UNWIND department
+    
     {"$unwind": "$department"},
 
-    # combinint prerequisites in one string
     {"$addFields": {
         "prerequisites": {
             "$reduce": {
@@ -63,7 +52,6 @@ result = db.course.aggregate([
         "total_enrollment": {"$ifNull": ["$total_enrollment", 0]}
     }},
 
-    # sorting
     {"$sort": {"dept_name": 1, "course_id": 1}}
 ])
 
