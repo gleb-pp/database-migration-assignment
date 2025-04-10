@@ -2,8 +2,8 @@ from pymongo import MongoClient
 import csv
 from decimal import Decimal, ROUND_HALF_UP
 
-# client = MongoClient('mongodb://mongo:27017')
-client = MongoClient("mongodb://127.0.0.1:27017/")
+client = MongoClient('mongodb://mongo:27017')
+# client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
 result = db.section.aggregate([
