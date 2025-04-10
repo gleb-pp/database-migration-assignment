@@ -51,7 +51,7 @@ result = db.section.aggregate([
 
 with open("q2.csv", "w", newline='') as csvfile:
     writer = csv.writer(csvfile)
-    writer.writerow(['ID', 'name', 'dept_name', 'total_credits_taught', 'total_enrollments'])
+    writer.writerow(['id', 'name', 'dept_name', 'total_credits_taught', 'total_enrollments'])
     for doc in result:
         writer.writerow([doc['ID'], doc['name'], doc['dept_name'], doc['total_credits_taught'], doc['total_enrollments']])
 
