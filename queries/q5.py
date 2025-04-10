@@ -6,89 +6,86 @@ client = MongoClient('mongodb://mongo:27017')
 db = client["university_db"]
 
 result = db.section.aggregate([
-    # FILETR (fall 2022)
     {"$match": {"semester": "Fall", "year": 2022}},
-
-    # LOOKUP takes
-    {"$lookup": {"from": "takes", "localField": "_id", "foreignField": "section_id", "as": "takes_data"}},
-
-    # UNWIND takes_data
+    
+    {"$lookup": {
+        "from": "takes",
+        "localField": "_id",
+        "foreignField": "section_id",
+        "as": "takes_data"
+    }},
+    
     {"$unwind": {
         "path": "$takes_data",
         "preserveNullAndEmptyArrays": True
     }},
-
-    # process grades
+    
     {"$addFields": {
         "grade_value": {
             "$switch": {
                 "branches": [
                     {"case": {"$eq": ["$takes_data.grade", "A"]}, "then": 4.0},
-                    {"$eq": ["$takes_data.grade", "A-"], "then": 3.7},
-                    {"$eq": ["$takes_data.grade", "B+"], "then": 3.3},
-                    {"$eq": ["$takes_data.grade", "B"], "then": 3.0},
-                    {"$eq": ["$takes_data.grade", "B-"], "then": 2.7},
-                    {"$eq": ["$takes_data.grade", "C+"], "then": 2.3},
-                    {"$eq": ["$takes_data.grade", "C"], "then": 2.0},
-                    {"$eq": ["$takes_data.grade", "C-"], "then": 1.7},
-                    {"$eq": ["$takes_data.grade", "D+"], "then": 1.3},
-                    {"$eq": ["$takes_data.grade", "D"], "then": 1.0},
-                    {"$eq": ["$takes_data.grade", "F"], "then": 0.0}
+                    {"case": {"$eq": ["$takes_data.grade", "A-"]}, "then": 3.7},
+                    {"case": {"$eq": ["$takes_data.grade", "B+"]}, "then": 3.3},
+                    {"case": {"$eq": ["$takes_data.grade", "B"]}, "then": 3.0},
+                    {"case": {"$eq": ["$takes_data.grade", "B-"]}, "then": 2.7},
+                    {"case": {"$eq": ["$takes_data.grade", "C+"]}, "then": 2.3},
+                    {"case": {"$eq": ["$takes_data.grade", "C"]}, "then": 2.0},
+                    {"case": {"$eq": ["$takes_data.grade", "C-"]}, "then": 1.7},
+                    {"case": {"$eq": ["$takes_data.grade", "D+"]}, "then": 1.3},
+                    {"case": {"$eq": ["$takes_data.grade", "D"]}, "then": 1.0},
+                    {"case": {"$eq": ["$takes_data.grade", "F"]}, "then": 0.0}
                 ],
                 "default": None
             }
-        }
+        },
+        "has_student": {"$cond": [{"$ifNull": ["$takes_data", False]}, 1, 0]}
     }},
-
-    # LOOKUP teaches
+    
+    {"$group": {
+        "_id": "$course_id",
+        "total_enrollment": {"$sum": "$has_student"},
+        "avg_grade": {"$avg": "$grade_value"},
+        "count_A": {"$sum": {"$cond": [{"$eq": ["$takes_data.grade", "A"]}, 1, 0]}},
+        "count_B": {"$sum": {"$cond": [{"$eq": ["$takes_data.grade", "B"]}, 1, 0]}},
+        "count_C": {"$sum": {"$cond": [{"$eq": ["$takes_data.grade", "C"]}, 1, 0]}},
+        "sections": {"$push": "$$ROOT"}
+    }},
+    
+    {"$match": {"total_enrollment": {"$gte": 5}}},
+    
     {"$lookup": {
         "from": "teaches",
-        "localField": "_id",
+        "localField": "sections._id",
         "foreignField": "section_id",
-        "as": "teaching_info"
+        "as": "teaching_data"
     }},
+    
+    {"$unwind": "$teaching_data"},
 
-    # UNWIND teaching_info
-    {"$unwind": "$teaching_info"},
-
-    # group to count instructor enrollments
     {"$group": {
         "_id": {
-            "course_id": "$course_id",
-            "instructor_id": "$teaching_info.instructor_id"
+            "course_id": "$_id",
+            "instructor_id": "$teaching_data.instructor_id"
         },
         "instructor_enrollment": {"$sum": 1},
         "root": {"$first": "$$ROOT"}
     }},
 
-    # sorting
     {"$sort": {
         "_id.course_id": 1,
         "instructor_enrollment": -1
     }},
 
-    # get the best instructor for each course
     {"$group": {
         "_id": "$_id.course_id",
         "best_instructor_id": {"$first": "$_id.instructor_id"},
         "best_instructor_enrollment": {"$first": "$instructor_enrollment"},
         "root": {"$first": "$root"}
     }},
-
-    # Now proceed to course_summary
-    {"$group": {
-        "_id": "$_id",
-        "total_enrollment": {"$sum": 1},
-        "avg_grade": {"$avg": "$root.grade_value"},
-        "count_A": {"$sum": {"$cond": [{"$eq": ["$root.takes_data.grade", "A"]}, 1, 0]}},
-        "count_B": {"$sum": {"$cond": [{"$eq": ["$root.takes_data.grade", "B"]}, 1, 0]}},
-        "count_C": {"$sum": {"$cond": [{"$eq": ["$root.takes_data.grade", "C"]}, 1, 0]}}
-    }},
-
-    # FILTER (courses with enrollment >=5)
-    {"$match": {"total_enrollment": {"$gte": 5}}},
-
-    # LOOKUP course
+    
+    {"$replaceRoot": {"newRoot": {"$mergeObjects": ["$root", "$$ROOT"]}}},
+    
     {"$lookup": {
         "from": "course",
         "localField": "_id",
@@ -96,21 +93,16 @@ result = db.section.aggregate([
         "as": "course"
     }},
 
-    # UNWIND course
     {"$unwind": "$course"},
-
-    # LOOKUP department info
+    
     {"$lookup": {
         "from": "department",
         "localField": "course.dept_name",
         "foreignField": "_id",
         "as": "department"
     }},
-
-    # UNWIND department info
     {"$unwind": "$department"},
-
-    # rank courses within departments
+    
     {"$setWindowFields": {
         "partitionBy": "$department.dept_name",
         "sortBy": {"avg_grade": -1},
@@ -118,24 +110,22 @@ result = db.section.aggregate([
             "dept_course_rank": {"$rank": {}}
         }
     }},
-
-    # PROJECT the results
+    
     {"$project": {
         "dept_name": "$department.dept_name",
         "course_id": "$_id",
         "title": "$course.title",
         "total_enrollment": 1,
-        "avg_grade": {"$round": ["$avg_grade", 2]},
+        "avg_grade": 1,
         "count_A": 1,
         "count_B": 1,
         "count_C": 1,
-        "best_instructor_id": "$best_instructor_id",
-        "best_instructor_enrollment": "$best_instructor_enrollment",
+        "best_instructor_id": 1,
+        "best_instructor_enrollment": 1,
         "dept_course_rank": 1
     }},
-
-    # sorting
-    {"$sort": {"dept_name": 1,"dept_course_rank": 1}}
+    
+    {"$sort": {"dept_name": 1, "dept_course_rank": 1}}
 ])
 
 with open("q5.csv", "w", newline='') as csvfile:
