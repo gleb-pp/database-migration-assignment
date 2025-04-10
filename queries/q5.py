@@ -1,8 +1,9 @@
 from pymongo import MongoClient
 import csv
+from decimal import Decimal, ROUND_HALF_UP
 
-client = MongoClient('mongodb://mongo:27017')
-# client = MongoClient("mongodb://127.0.0.1:27017/")
+# client = MongoClient('mongodb://mongo:27017')
+client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
 result = db.section.aggregate([
@@ -45,7 +46,8 @@ result = db.section.aggregate([
     {"$group": {
         "_id": "$course_id",
         "total_enrollment": {"$sum": "$has_student"},
-        "avg_grade": {"$avg": "$grade_value"},
+        "sum_grade": {"$sum": "$grade_value"},
+        "count_grade": {"$sum": {"$cond": [{"$ne": ["$grade_value", None]}, 1, 0]}},
         "count_A": {"$sum": {"$cond": [{"$eq": ["$takes_data.grade", "A"]}, 1, 0]}},
         "count_B": {"$sum": {"$cond": [{"$eq": ["$takes_data.grade", "B"]}, 1, 0]}},
         "count_C": {"$sum": {"$cond": [{"$eq": ["$takes_data.grade", "C"]}, 1, 0]}},
@@ -116,7 +118,8 @@ result = db.section.aggregate([
         "course_id": "$_id",
         "title": "$course.title",
         "total_enrollment": 1,
-        "avg_grade": 1,
+        "sum_grade": 1,
+        "count_grade": 1,
         "count_A": 1,
         "count_B": 1,
         "count_C": 1,
@@ -144,12 +147,16 @@ with open("q5.csv", "w", newline='') as csvfile:
         'dept_course_rank'
     ])
     for doc in result:
+        sum_grade = Decimal(str(doc.get('sum_grade', 0.0)))
+        count_grade = Decimal(str(doc.get('count_grade', 1)))
+        avg_grade = (sum_grade / count_grade)
+
         writer.writerow([
             doc.get('dept_name', 'N/A'),
             doc.get('course_id', 'N/A'),
             doc.get('title', 'N/A'),
             doc.get('total_enrollment', 0),
-            doc.get('avg_grade', 0.0),
+            format(avg_grade, '.16f'),
             doc.get('count_A', 0),
             doc.get('count_B', 0),
             doc.get('count_C', 0),
