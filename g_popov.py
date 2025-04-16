@@ -4,88 +4,154 @@ client = MongoClient('mongodb://mongo:27017')
 # client = MongoClient("mongodb://127.0.0.1:27017/")
 db = client["university_db"]
 
-# dropping existing collections
-for col in ["classroom", "department", "course", "instructor", "section", "teaches", "student", "takes", "advisor", "time_slot", "prereq"]:
-    db[col].drop()
+db.classroom.insert_one({'building': 'Packard', 'room_number': '101', 'capacity': 500, '_id': 'Packard_101'})
+db.classroom.insert_one({'building': 'Painter', 'room_number': '514', 'capacity': 10, '_id': 'Painter_514'})
+db.classroom.insert_one({'building': 'Taylor', 'room_number': '3128', 'capacity': 70, '_id': 'Taylor_3128'})
+db.classroom.insert_one({'building': 'Watson', 'room_number': '100', 'capacity': 30, '_id': 'Watson_100'})
+db.classroom.insert_one({'building': 'Watson', 'room_number': '120', 'capacity': 50, '_id': 'Watson_120'})
 
-# defining table columns
-table_columns = {
-    'classroom': ['building', 'room_number', 'capacity'],
-    'department': ['dept_name', 'building', 'budget'],
-    'course': ['course_id', 'title', 'dept_name', 'credits'],
-    'instructor': ['ID', 'name', 'dept_name', 'salary'],
-    'section': ['course_id', 'sec_id', 'semester', 'year', 'building', 'room_number', 'time_slot_id'],
-    'teaches': ['ID', 'course_id', 'sec_id', 'semester', 'year'],
-    'student': ['ID', 'name', 'dept_name', 'tot_cred'],
-    'takes': ['ID', 'course_id', 'sec_id', 'semester', 'year', 'grade'],
-    'advisor': ['s_ID', 'i_ID'],
-    'time_slot': ['time_slot_id', 'day', 'start_hr', 'start_min', 'end_hr', 'end_min'],
-    'prereq': ['course_id', 'prereq_id']
-}
+db.department.insert_one({'dept_name': 'Biology', 'building': 'Watson', 'budget': 90000.0, '_id': 'Biology'})
+db.department.insert_one({'dept_name': 'Comp. Sci.', 'building': 'Taylor', 'budget': 100000.0, '_id': 'Comp. Sci.'})
+db.department.insert_one({'dept_name': 'Elec. Eng.', 'building': 'Taylor', 'budget': 85000.0, '_id': 'Elec. Eng.'})
+db.department.insert_one({'dept_name': 'Finance', 'building': 'Painter', 'budget': 120000.0, '_id': 'Finance'})
+db.department.insert_one({'dept_name': 'History', 'building': 'Painter', 'budget': 50000.0, '_id': 'History'})
+db.department.insert_one({'dept_name': 'Music', 'building': 'Packard', 'budget': 80000.0, '_id': 'Music'})
+db.department.insert_one({'dept_name': 'Physics', 'building': 'Watson', 'budget': 70000.0, '_id': 'Physics'})
 
-prereq = []
+db.course.insert_one({'course_id': 'BIO-101', 'title': 'Intro. to Biology', 'dept_name': 'Biology', 'credits': 4, '_id': 'BIO-101'})
+db.course.insert_one({'course_id': 'BIO-301', 'title': 'Genetics', 'dept_name': 'Biology', 'credits': 4, '_id': 'BIO-301'})
+db.course.insert_one({'course_id': 'BIO-399', 'title': 'Computational Biology', 'dept_name': 'Biology', 'credits': 3, '_id': 'BIO-399'})
+db.course.insert_one({'course_id': 'CS-101', 'title': 'Intro. to Computer Science', 'dept_name': 'Comp. Sci.', 'credits': 4, '_id': 'CS-101'})
+db.course.insert_one({'course_id': 'CS-190', 'title': 'Game Design', 'dept_name': 'Comp. Sci.', 'credits': 4, '_id': 'CS-190'})
+db.course.insert_one({'course_id': 'CS-315', 'title': 'Robotics', 'dept_name': 'Comp. Sci.', 'credits': 3, '_id': 'CS-315'})
+db.course.insert_one({'course_id': 'CS-319', 'title': 'Image Processing', 'dept_name': 'Comp. Sci.', 'credits': 3, '_id': 'CS-319'})
+db.course.insert_one({'course_id': 'CS-347', 'title': 'Database System Concepts', 'dept_name': 'Comp. Sci.', 'credits': 3, '_id': 'CS-347'})
+db.course.insert_one({'course_id': 'EE-181', 'title': 'Intro. to Digital Systems', 'dept_name': 'Elec. Eng.', 'credits': 3, '_id': 'EE-181'})
+db.course.insert_one({'course_id': 'FIN-201', 'title': 'Investment Banking', 'dept_name': 'Finance', 'credits': 3, '_id': 'FIN-201'})
+db.course.insert_one({'course_id': 'HIS-351', 'title': 'World History', 'dept_name': 'History', 'credits': 3, '_id': 'HIS-351'})
+db.course.insert_one({'course_id': 'MU-199', 'title': 'Music Video Production', 'dept_name': 'Music', 'credits': 3, '_id': 'MU-199'})
+db.course.insert_one({'course_id': 'PHY-101', 'title': 'Physical Principles', 'dept_name': 'Physics', 'credits': 4, '_id': 'PHY-101'})
 
-# read and process dump.sql
-with open('UniversityDB/Dump.sql', 'r') as f:
-    for line in f:
-        if line[:11] == 'insert into':
+db.instructor.insert_one({'ID': '10101', 'name': 'Srinivasan', 'dept_name': 'Comp. Sci.', 'salary': 65000.0, '_id': '10101'})
+db.instructor.insert_one({'ID': '12121', 'name': 'Wu', 'dept_name': 'Finance', 'salary': 90000.0, '_id': '12121'})
+db.instructor.insert_one({'ID': '15151', 'name': 'Mozart', 'dept_name': 'Music', 'salary': 40000.0, '_id': '15151'})
+db.instructor.insert_one({'ID': '22222', 'name': 'Einstein', 'dept_name': 'Physics', 'salary': 95000.0, '_id': '22222'})
+db.instructor.insert_one({'ID': '32343', 'name': 'El Said', 'dept_name': 'History', 'salary': 60000.0, '_id': '32343'})
+db.instructor.insert_one({'ID': '33456', 'name': 'Gold', 'dept_name': 'Physics', 'salary': 87000.0, '_id': '33456'})
+db.instructor.insert_one({'ID': '45565', 'name': 'Katz', 'dept_name': 'Comp. Sci.', 'salary': 75000.0, '_id': '45565'})
+db.instructor.insert_one({'ID': '58583', 'name': 'Califieri', 'dept_name': 'History', 'salary': 62000.0, '_id': '58583'})
+db.instructor.insert_one({'ID': '76543', 'name': 'Singh', 'dept_name': 'Finance', 'salary': 80000.0, '_id': '76543'})
+db.instructor.insert_one({'ID': '76766', 'name': 'Crick', 'dept_name': 'Biology', 'salary': 72000.0, '_id': '76766'})
+db.instructor.insert_one({'ID': '83821', 'name': 'Brandt', 'dept_name': 'Comp. Sci.', 'salary': 92000.0, '_id': '83821'})
+db.instructor.insert_one({'ID': '98345', 'name': 'Kim', 'dept_name': 'Elec. Eng.', 'salary': 80000.0, '_id': '98345'})
 
-            # extracting table name and values
-            table = line[12:line.find('values') - 1]
-            values = [elem if elem != 'null' else None for elem in line[line.find('values')+9:-3].replace("'", '').split(", ")]
-            columns = table_columns[table]
-            doc = {columns[i]: values[i] for i in range(len(columns))}
+db.section.insert_one({'course_id': 'BIO-101', 'sec_id': '1', 'semester': 'Summer', 'year': 2022, 'building': 'Painter', 'room_number': '514', 'time_slot_id': 'B', '_id': 'BIO-101_1_Summer_2022', 'classroom_id': 'Painter_514'})
+db.section.insert_one({'course_id': 'BIO-301', 'sec_id': '1', 'semester': 'Summer', 'year': 2023, 'building': 'Painter', 'room_number': '514', 'time_slot_id': 'A', '_id': 'BIO-301_1_Summer_2023', 'classroom_id': 'Painter_514'})
+db.section.insert_one({'course_id': 'CS-101', 'sec_id': '1', 'semester': 'Fall', 'year': 2022, 'building': 'Packard', 'room_number': '101', 'time_slot_id': 'H', '_id': 'CS-101_1_Fall_2022', 'classroom_id': 'Packard_101'})
+db.section.insert_one({'course_id': 'CS-101', 'sec_id': '1', 'semester': 'Spring', 'year': 2023, 'building': 'Packard', 'room_number': '101', 'time_slot_id': 'F', '_id': 'CS-101_1_Spring_2023', 'classroom_id': 'Packard_101'})
+db.section.insert_one({'course_id': 'CS-190', 'sec_id': '1', 'semester': 'Spring', 'year': 2022, 'building': 'Taylor', 'room_number': '3128', 'time_slot_id': 'E', '_id': 'CS-190_1_Spring_2022', 'classroom_id': 'Taylor_3128'})
+db.section.insert_one({'course_id': 'CS-190', 'sec_id': '2', 'semester': 'Spring', 'year': 2022, 'building': 'Taylor', 'room_number': '3128', 'time_slot_id': 'A', '_id': 'CS-190_2_Spring_2022', 'classroom_id': 'Taylor_3128'})
+db.section.insert_one({'course_id': 'CS-315', 'sec_id': '1', 'semester': 'Spring', 'year': 2023, 'building': 'Watson', 'room_number': '120', 'time_slot_id': 'D', '_id': 'CS-315_1_Spring_2023', 'classroom_id': 'Watson_120'})
+db.section.insert_one({'course_id': 'CS-319', 'sec_id': '1', 'semester': 'Spring', 'year': 2023, 'building': 'Watson', 'room_number': '100', 'time_slot_id': 'B', '_id': 'CS-319_1_Spring_2023', 'classroom_id': 'Watson_100'})
+db.section.insert_one({'course_id': 'CS-319', 'sec_id': '2', 'semester': 'Spring', 'year': 2023, 'building': 'Taylor', 'room_number': '3128', 'time_slot_id': 'C', '_id': 'CS-319_2_Spring_2023', 'classroom_id': 'Taylor_3128'})
+db.section.insert_one({'course_id': 'CS-347', 'sec_id': '1', 'semester': 'Fall', 'year': 2022, 'building': 'Taylor', 'room_number': '3128', 'time_slot_id': 'A', '_id': 'CS-347_1_Fall_2022', 'classroom_id': 'Taylor_3128'})
+db.section.insert_one({'course_id': 'EE-181', 'sec_id': '1', 'semester': 'Spring', 'year': 2022, 'building': 'Taylor', 'room_number': '3128', 'time_slot_id': 'C', '_id': 'EE-181_1_Spring_2022', 'classroom_id': 'Taylor_3128'})
+db.section.insert_one({'course_id': 'FIN-201', 'sec_id': '1', 'semester': 'Spring', 'year': 2023, 'building': 'Packard', 'room_number': '101', 'time_slot_id': 'B', '_id': 'FIN-201_1_Spring_2023', 'classroom_id': 'Packard_101'})
+db.section.insert_one({'course_id': 'HIS-351', 'sec_id': '1', 'semester': 'Spring', 'year': 2023, 'building': 'Painter', 'room_number': '514', 'time_slot_id': 'C', '_id': 'HIS-351_1_Spring_2023', 'classroom_id': 'Painter_514'})
+db.section.insert_one({'course_id': 'MU-199', 'sec_id': '1', 'semester': 'Spring', 'year': 2023, 'building': 'Packard', 'room_number': '101', 'time_slot_id': 'D', '_id': 'MU-199_1_Spring_2023', 'classroom_id': 'Packard_101'})
+db.section.insert_one({'course_id': 'PHY-101', 'sec_id': '1', 'semester': 'Fall', 'year': 2022, 'building': 'Watson', 'room_number': '100', 'time_slot_id': 'A', '_id': 'PHY-101_1_Fall_2022', 'classroom_id': 'Watson_100'})
 
-            # inserting doc into MongoDB
-            if table == 'classroom':
-                doc['_id'] = doc['building'] + "_" + doc['room_number']
-                doc['capacity'] = int(doc['capacity'])
-                db.classroom.insert_one(doc)
-            elif table == 'department':
-                doc['_id'] = doc['dept_name']
-                doc['budget'] = float(doc['budget'])
-                db.department.insert_one(doc)
-            elif table == 'course':
-                doc['_id'] = doc['course_id']
-                doc['credits'] = int(doc['credits'])
-                db.course.insert_one(doc)
-            elif table == 'instructor':
-                doc['_id'] = doc['ID']
-                doc['salary'] = float(doc['salary'])
-                db.instructor.insert_one(doc)
-            elif table == 'section':
-                doc['_id'] = doc['course_id'] + "_" + doc['sec_id'] + "_" + doc['semester'] + "_" + doc['year']
-                doc['year'] = int(doc['year'])
-                doc['classroom_id'] = doc['building'] + "_" + doc['room_number']  # foreign key to classroom
-                db.section.insert_one(doc)
-            elif table == 'teaches':
-                teaches_doc = {'instructor_id': doc['ID'], 'section_id': doc['course_id'] + "_" + doc['sec_id'] + "_" + doc['semester'] + "_" + doc['year']}
-                db.teaches.insert_one(teaches_doc)
-            elif table == 'student':
-                doc['_id'] = doc['ID']
-                doc['tot_cred'] = int(doc['tot_cred'])
-                db.student.insert_one(doc)
-            elif table == 'takes':
-                takes_doc = {'student_id': doc['ID'], 'section_id': doc['course_id'] + "_" + doc['sec_id'] + "_" + doc['semester'] + "_" + doc['year'], 'grade': doc['grade']}
-                db.takes.insert_one(takes_doc)
-            elif table == 'advisor':
-                advisor_doc = {'_id': doc['s_ID'], 'student_id': doc['s_ID'], 'instructor_id': doc['i_ID']}
-                db.advisor.insert_one(advisor_doc)
-            elif table == 'time_slot':
-                doc['_id'] = doc['time_slot_id'] + "_" + doc['day'] + "_" + doc['start_hr'] + "_" + doc['start_min']
-                doc['start_hr'] = int(doc['start_hr'])
-                doc['start_min'] = int(doc['start_min'])
-                doc['end_hr'] = int(doc['end_hr'])
-                doc['end_min'] = int(doc['end_min'])
-                db.time_slot.insert_one(doc)
+db.teaches.insert_one({'instructor_id': '10101', 'section_id': 'CS-101_1_Fall_2022'})
+db.teaches.insert_one({'instructor_id': '10101', 'section_id': 'CS-315_1_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '10101', 'section_id': 'CS-347_1_Fall_2022'})
+db.teaches.insert_one({'instructor_id': '12121', 'section_id': 'FIN-201_1_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '15151', 'section_id': 'MU-199_1_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '22222', 'section_id': 'PHY-101_1_Fall_2022'})
+db.teaches.insert_one({'instructor_id': '32343', 'section_id': 'HIS-351_1_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '45565', 'section_id': 'CS-101_1_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '45565', 'section_id': 'CS-319_1_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '76766', 'section_id': 'BIO-101_1_Summer_2022'})
+db.teaches.insert_one({'instructor_id': '76766', 'section_id': 'BIO-301_1_Summer_2023'})
+db.teaches.insert_one({'instructor_id': '83821', 'section_id': 'CS-190_1_Spring_2022'})
+db.teaches.insert_one({'instructor_id': '83821', 'section_id': 'CS-190_2_Spring_2022'})
+db.teaches.insert_one({'instructor_id': '83821', 'section_id': 'CS-319_2_Spring_2023'})
+db.teaches.insert_one({'instructor_id': '98345', 'section_id': 'EE-181_1_Spring_2022'})
 
-            # dealing with prerequisites
-            elif table == 'prereq':
-                prereq.append((doc['course_id'], doc['prereq_id']))
+db.student.insert_one({'ID': '00128', 'name': 'Zhang', 'dept_name': 'Comp. Sci.', 'tot_cred': 102, '_id': '00128'})
+db.student.insert_one({'ID': '12345', 'name': 'Shankar', 'dept_name': 'Comp. Sci.', 'tot_cred': 32, '_id': '12345'})
+db.student.insert_one({'ID': '19991', 'name': 'Brandt', 'dept_name': 'History', 'tot_cred': 80, '_id': '19991'})
+db.student.insert_one({'ID': '23121', 'name': 'Chavez', 'dept_name': 'Finance', 'tot_cred': 110, '_id': '23121'})
+db.student.insert_one({'ID': '44553', 'name': 'Peltier', 'dept_name': 'Physics', 'tot_cred': 56, '_id': '44553'})
+db.student.insert_one({'ID': '45678', 'name': 'Levy', 'dept_name': 'Physics', 'tot_cred': 46, '_id': '45678'})
+db.student.insert_one({'ID': '54321', 'name': 'Williams', 'dept_name': 'Comp. Sci.', 'tot_cred': 54, '_id': '54321'})
+db.student.insert_one({'ID': '55739', 'name': 'Sanchez', 'dept_name': 'Music', 'tot_cred': 38, '_id': '55739'})
+db.student.insert_one({'ID': '70557', 'name': 'Snow', 'dept_name': 'Physics', 'tot_cred': 0, '_id': '70557'})
+db.student.insert_one({'ID': '76543', 'name': 'Brown', 'dept_name': 'Comp. Sci.', 'tot_cred': 58, '_id': '76543'})
+db.student.insert_one({'ID': '76653', 'name': 'Aoi', 'dept_name': 'Elec. Eng.', 'tot_cred': 60, '_id': '76653'})
+db.student.insert_one({'ID': '98765', 'name': 'Bourikas', 'dept_name': 'Elec. Eng.', 'tot_cred': 98, '_id': '98765'})
+db.student.insert_one({'ID': '98988', 'name': 'Tanaka', 'dept_name': 'Biology', 'tot_cred': 120, '_id': '98988'})
 
-# update course documents with prerequisitess
-for course_id, prereq_id in prereq:
-    db.course.update_one({'_id': course_id}, {'$push': {'prerequisites': prereq_id}})
+db.takes.insert_one({'student_id': '00128', 'section_id': 'CS-101_1_Fall_2022', 'grade': 'A'})
+db.takes.insert_one({'student_id': '00128', 'section_id': 'CS-347_1_Fall_2022', 'grade': 'A-'})
+db.takes.insert_one({'student_id': '12345', 'section_id': 'CS-101_1_Fall_2022', 'grade': 'C'})
+db.takes.insert_one({'student_id': '12345', 'section_id': 'CS-190_2_Spring_2022', 'grade': 'A'})
+db.takes.insert_one({'student_id': '12345', 'section_id': 'CS-315_1_Spring_2023', 'grade': 'A'})
+db.takes.insert_one({'student_id': '12345', 'section_id': 'CS-347_1_Fall_2022', 'grade': 'A'})
+db.takes.insert_one({'student_id': '19991', 'section_id': 'HIS-351_1_Spring_2023', 'grade': 'B'})
+db.takes.insert_one({'student_id': '23121', 'section_id': 'FIN-201_1_Spring_2023', 'grade': 'C+'})
+db.takes.insert_one({'student_id': '44553', 'section_id': 'PHY-101_1_Fall_2022', 'grade': 'B-'})
+db.takes.insert_one({'student_id': '45678', 'section_id': 'CS-101_1_Fall_2022', 'grade': 'F'})
+db.takes.insert_one({'student_id': '45678', 'section_id': 'CS-101_1_Spring_2023', 'grade': 'B+'})
+db.takes.insert_one({'student_id': '45678', 'section_id': 'CS-319_1_Spring_2023', 'grade': 'B'})
+db.takes.insert_one({'student_id': '54321', 'section_id': 'CS-101_1_Fall_2022', 'grade': 'A-'})
+db.takes.insert_one({'student_id': '54321', 'section_id': 'CS-190_2_Spring_2022', 'grade': 'B+'})
+db.takes.insert_one({'student_id': '55739', 'section_id': 'MU-199_1_Spring_2023', 'grade': 'A-'})
+db.takes.insert_one({'student_id': '76543', 'section_id': 'CS-101_1_Fall_2022', 'grade': 'A'})
+db.takes.insert_one({'student_id': '76543', 'section_id': 'CS-319_2_Spring_2023', 'grade': 'A'})
+db.takes.insert_one({'student_id': '76653', 'section_id': 'EE-181_1_Spring_2022', 'grade': 'C'})
+db.takes.insert_one({'student_id': '98765', 'section_id': 'CS-101_1_Fall_2022', 'grade': 'C-'})
+db.takes.insert_one({'student_id': '98765', 'section_id': 'CS-315_1_Spring_2023', 'grade': 'B'})
+db.takes.insert_one({'student_id': '98988', 'section_id': 'BIO-101_1_Summer_2022', 'grade': 'A'})
+db.takes.insert_one({'student_id': '98988', 'section_id': 'BIO-301_1_Summer_2023', 'grade': None})
+
+db.advisor.insert_one({'_id': '00128', 'student_id': '00128', 'instructor_id': '45565'})
+db.advisor.insert_one({'_id': '12345', 'student_id': '12345', 'instructor_id': '10101'})
+db.advisor.insert_one({'_id': '23121', 'student_id': '23121', 'instructor_id': '76543'})
+db.advisor.insert_one({'_id': '44553', 'student_id': '44553', 'instructor_id': '22222'})
+db.advisor.insert_one({'_id': '45678', 'student_id': '45678', 'instructor_id': '22222'})
+db.advisor.insert_one({'_id': '76543', 'student_id': '76543', 'instructor_id': '45565'})
+db.advisor.insert_one({'_id': '76653', 'student_id': '76653', 'instructor_id': '98345'})
+db.advisor.insert_one({'_id': '98765', 'student_id': '98765', 'instructor_id': '98345'})
+db.advisor.insert_one({'_id': '98988', 'student_id': '98988', 'instructor_id': '76766'})
+
+db.time_slot.insert_one({'time_slot_id': 'A', 'day': 'M', 'start_hr': 8, 'start_min': 0, 'end_hr': 8, 'end_min': 50, '_id': 'A_M_8_0'})
+db.time_slot.insert_one({'time_slot_id': 'A', 'day': 'W', 'start_hr': 8, 'start_min': 0, 'end_hr': 8, 'end_min': 50, '_id': 'A_W_8_0'})
+db.time_slot.insert_one({'time_slot_id': 'A', 'day': 'F', 'start_hr': 8, 'start_min': 0, 'end_hr': 8, 'end_min': 50, '_id': 'A_F_8_0'})
+db.time_slot.insert_one({'time_slot_id': 'B', 'day': 'M', 'start_hr': 9, 'start_min': 0, 'end_hr': 9, 'end_min': 50, '_id': 'B_M_9_0'})
+db.time_slot.insert_one({'time_slot_id': 'B', 'day': 'W', 'start_hr': 9, 'start_min': 0, 'end_hr': 9, 'end_min': 50, '_id': 'B_W_9_0'})
+db.time_slot.insert_one({'time_slot_id': 'B', 'day': 'F', 'start_hr': 9, 'start_min': 0, 'end_hr': 9, 'end_min': 50, '_id': 'B_F_9_0'})
+db.time_slot.insert_one({'time_slot_id': 'C', 'day': 'M', 'start_hr': 11, 'start_min': 0, 'end_hr': 11, 'end_min': 50, '_id': 'C_M_11_0'})
+db.time_slot.insert_one({'time_slot_id': 'C', 'day': 'W', 'start_hr': 11, 'start_min': 0, 'end_hr': 11, 'end_min': 50, '_id': 'C_W_11_0'})
+db.time_slot.insert_one({'time_slot_id': 'C', 'day': 'F', 'start_hr': 11, 'start_min': 0, 'end_hr': 11, 'end_min': 50, '_id': 'C_F_11_0'})
+db.time_slot.insert_one({'time_slot_id': 'D', 'day': 'M', 'start_hr': 13, 'start_min': 0, 'end_hr': 13, 'end_min': 50, '_id': 'D_M_13_0'})
+db.time_slot.insert_one({'time_slot_id': 'D', 'day': 'W', 'start_hr': 13, 'start_min': 0, 'end_hr': 13, 'end_min': 50, '_id': 'D_W_13_0'})
+db.time_slot.insert_one({'time_slot_id': 'D', 'day': 'F', 'start_hr': 13, 'start_min': 0, 'end_hr': 13, 'end_min': 50, '_id': 'D_F_13_0'})
+db.time_slot.insert_one({'time_slot_id': 'E', 'day': 'T', 'start_hr': 10, 'start_min': 30, 'end_hr': 11, 'end_min': 45, '_id': 'E_T_10_30'})
+db.time_slot.insert_one({'time_slot_id': 'E', 'day': 'R', 'start_hr': 10, 'start_min': 30, 'end_hr': 11, 'end_min': 45, '_id': 'E_R_10_30'})
+db.time_slot.insert_one({'time_slot_id': 'F', 'day': 'T', 'start_hr': 14, 'start_min': 30, 'end_hr': 15, 'end_min': 45, '_id': 'F_T_14_30'})
+db.time_slot.insert_one({'time_slot_id': 'F', 'day': 'R', 'start_hr': 14, 'start_min': 30, 'end_hr': 15, 'end_min': 45, '_id': 'F_R_14_30'})
+db.time_slot.insert_one({'time_slot_id': 'G', 'day': 'M', 'start_hr': 16, 'start_min': 0, 'end_hr': 16, 'end_min': 50, '_id': 'G_M_16_0'})
+db.time_slot.insert_one({'time_slot_id': 'G', 'day': 'W', 'start_hr': 16, 'start_min': 0, 'end_hr': 16, 'end_min': 50, '_id': 'G_W_16_0'})
+db.time_slot.insert_one({'time_slot_id': 'G', 'day': 'F', 'start_hr': 16, 'start_min': 0, 'end_hr': 16, 'end_min': 50, '_id': 'G_F_16_0'})
+db.time_slot.insert_one({'time_slot_id': 'H', 'day': 'W', 'start_hr': 10, 'start_min': 0, 'end_hr': 12, 'end_min': 30, '_id': 'H_W_10_0'})
+
+db.course.update_one({'_id': 'BIO-301'}, {'$push': {'prerequisites': 'BIO-101'}})
+db.course.update_one({'_id': 'BIO-399'}, {'$push': {'prerequisites': 'BIO-101'}})
+db.course.update_one({'_id': 'CS-190'}, {'$push': {'prerequisites': 'CS-101'}})
+db.course.update_one({'_id': 'CS-315'}, {'$push': {'prerequisites': 'CS-101'}})
+db.course.update_one({'_id': 'CS-319'}, {'$push': {'prerequisites': 'CS-101'}})
+db.course.update_one({'_id': 'CS-347'}, {'$push': {'prerequisites': 'CS-101'}})   
+db.course.update_one({'_id': 'EE-181'}, {'$push': {'prerequisites': 'PHY-101'}})   
 
 # closing the connection
 client.close()
